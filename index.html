@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Opgavematrix – Kvik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F4F0; --surface: #FFFFFF; --surface2: #EEECE7;
+    --border: rgba(0,0,0,0.10); --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1917; --text2: #6B6860; --text3: #A09D96;
+    --accent: #1D9E75; --accent-soft: #E1F5EE; --accent-text: #085041;
+    --red: #E24B4A; --red-soft: #FCEBEB;
+    --amber: #BA7517; --amber-soft: #FAEEDA;
+    --blue: #185FA5; --blue-soft: #E6F1FB;
+    --font: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
+    --r: 10px; --r-lg: 14px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 0 0 0.5px rgba(0,0,0,0.08);
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* NAME SCREEN */
+  #name-screen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:2rem; }
+  .name-card { background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--shadow); padding:2.5rem 2rem; width:100%; max-width:380px; }
+  .name-logo { display:flex; align-items:center; gap:10px; margin-bottom:2rem; }
+  .name-logo-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .name-logo span { font-size:15px; font-weight:600; letter-spacing:-0.02em; }
+  .name-card h1 { font-size:22px; font-weight:600; margin-bottom:6px; letter-spacing:-0.03em; }
+  .name-card p { font-size:14px; color:var(--text2); margin-bottom:1.75rem; line-height:1.6; }
+  .field label { display:block; font-size:11px; font-weight:600; color:var(--text2); margin-bottom:5px; letter-spacing:0.05em; text-transform:uppercase; }
+  .field input { width:100%; padding:10px 12px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--font); font-size:14px; background:var(--surface); color:var(--text); transition:border-color 0.15s; margin-bottom:1rem; }
+  .field input:focus { outline:none; border-color:var(--accent); }
+  .btn-primary { width:100%; padding:11px; border:none; border-radius:var(--r); background:var(--accent); color:#fff; font-family:var(--font); font-size:14px; font-weight:600; cursor:pointer; transition:opacity 0.15s; }
+  .btn-primary:hover { opacity:0.88; }
+
+  /* APP */
+  #app { display:none; flex-direction:column; min-height:100vh; }
+  header { background:var(--surface); border-bottom:0.5px solid var(--border); padding:0 1.5rem; height:54px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
+  .header-left { display:flex; align-items:center; gap:10px; }
+  .logo-dot { width:9px; height:9px; border-radius:50%; background:var(--accent); }
+  .header-title { font-size:14px; font-weight:600; letter-spacing:-0.02em; }
+  .user-chip { font-size:12px; color:var(--text2); background:var(--surface2); padding:3px 10px; border-radius:20px; font-family:var(--mono); }
+  .header-right { display:flex; align-items:center; gap:8px; }
+  .sync-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); transition:background 0.3s; }
+  .sync-dot.offline { background:var(--red); }
+  .sync-label { font-size:12px; color:var(--text2); }
+  .share-chip { display:flex; align-items:center; gap:6px; padding:6px 12px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface); font-size:12px; font-weight:500; cursor:pointer; color:var(--text); transition:background 0.15s; }
+  .share-chip:hover { background:var(--surface2); }
+
+  /* ADD BAR */
+  .add-bar { background:var(--surface); border-bottom:0.5px solid var(--border); padding:10px 1.5rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .add-bar input[type=text] { flex:1; min-width:180px; padding:8px 12px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--font); font-size:13px; background:var(--surface); color:var(--text); transition:border-color 0.15s; }
+  .add-bar input:focus { outline:none; border-color:var(--accent); }
+  .add-bar select { padding:8px 10px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--font); font-size:13px; background:var(--surface); color:var(--text); cursor:pointer; }
+  .btn-add { padding:8px 16px; border:none; border-radius:var(--r); background:var(--accent); color:#fff; font-family:var(--font); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:5px; transition:opacity 0.15s; }
+  .btn-add:hover { opacity:0.88; }
+
+  /* MATRIX */
+  .matrix-container { flex:1; padding:1.25rem 1.5rem; }
+  .axis-row { display:grid; grid-template-columns:26px 1fr 1fr; gap:6px; margin-bottom:4px; }
+  .axis-top-label { text-align:center; font-size:11px; font-weight:600; color:var(--text3); letter-spacing:0.05em; text-transform:uppercase; padding:4px 0; }
+  .grid-with-labels { display:grid; grid-template-columns:26px 1fr 1fr; grid-template-rows:1fr 1fr; gap:6px; }
+  .row-label-cell { display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--text3); letter-spacing:0.05em; text-transform:uppercase; writing-mode:vertical-rl; text-orientation:mixed; transform:rotate(180deg); }
+  .quadrant { background:var(--surface); border-radius:var(--r-lg); border:0.5px solid var(--border); padding:12px; min-height:200px; display:flex; flex-direction:column; transition:border-color 0.2s, box-shadow 0.2s; }
+  .quadrant.drag-over { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
+  .q-header { display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .q-pip { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .q-00 .q-pip { background:var(--red); }
+  .q-01 .q-pip { background:var(--blue); }
+  .q-10 .q-pip { background:var(--amber); }
+  .q-11 .q-pip { background:#A09D96; }
+  .q-title { font-size:11px; font-weight:600; color:var(--text2); letter-spacing:0.03em; text-transform:uppercase; }
+  .q-count { margin-left:auto; font-size:10px; color:var(--text3); font-family:var(--mono); }
+  .tasks-list { display:flex; flex-direction:column; gap:5px; flex:1; }
+  .empty-hint { flex:1; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text3); border:0.5px dashed var(--border-strong); border-radius:var(--r); padding:1.5rem; text-align:center; line-height:1.6; }
+
+  /* TASK CARDS */
+  .task-card { background:var(--surface); border:0.5px solid var(--border-strong); border-radius:var(--r); padding:9px 10px; cursor:grab; user-select:none; box-shadow:var(--shadow); transition:box-shadow 0.15s, opacity 0.15s, transform 0.1s; }
+  .task-card:hover { box-shadow:0 3px 10px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.10); }
+  .task-card:active { cursor:grabbing; }
+  .task-card.dragging { opacity:0.35; transform:scale(0.97); }
+  .task-card.just-added { animation:popIn 0.25s ease; }
+  @keyframes popIn { from { opacity:0; transform:scale(0.94) translateY(-4px); } to { opacity:1; transform:scale(1) translateY(0); } }
+  .task-row { display:flex; align-items:flex-start; gap:6px; }
+  .task-text { flex:1; font-size:13px; color:var(--text); line-height:1.5; word-break:break-word; border-bottom:1px solid transparent; transition:border-color 0.15s; cursor:text; outline:none; min-width:0; }
+  .task-text:focus { border-bottom-color:var(--accent); }
+  .task-del { background:none; border:none; cursor:pointer; padding:2px; color:var(--text3); font-size:14px; border-radius:4px; flex-shrink:0; opacity:0; transition:opacity 0.15s, color 0.15s; line-height:1; }
+  .task-card:hover .task-del { opacity:1; }
+  .task-del:hover { color:var(--red); background:var(--red-soft); }
+  .task-footer { margin-top:7px; display:flex; align-items:center; justify-content:space-between; }
+  .lead-btn { font-family:var(--mono); font-size:11px; font-weight:500; padding:3px 9px; border-radius:20px; cursor:pointer; border:1px solid transparent; transition:all 0.15s; background:var(--surface2); color:var(--text2); }
+  .lead-btn:focus { outline:none; }
+  .lead-RMO { background:#EEEDFE; color:#3C3489; border-color:#AFA9EC; }
+  .lead-CSP { background:var(--accent-soft); color:var(--accent-text); border-color:#5DCAA5; }
+  .lead-SDS { background:var(--amber-soft); color:var(--amber); border-color:#FAC775; }
+  .lead-NON { background:var(--surface2); color:var(--text3); border-color:var(--border); }
+  .task-author { font-size:10px; color:var(--text3); font-family:var(--mono); }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--text); color:#fff; font-size:13px; font-weight:500; padding:9px 18px; border-radius:20px; opacity:0; pointer-events:none; transition:opacity 0.25s; z-index:999; white-space:nowrap; }
+  .toast.show { opacity:1; }
+
+  /* SHARE MODAL */
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.35); display:none; align-items:center; justify-content:center; z-index:100; padding:1.5rem; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--surface); border-radius:var(--r-lg); box-shadow:0 20px 60px rgba(0,0,0,0.2); width:100%; max-width:420px; padding:1.75rem; }
+  .modal h3 { font-size:16px; font-weight:600; margin-bottom:6px; }
+  .modal p { font-size:13px; color:var(--text2); margin-bottom:1.25rem; line-height:1.6; }
+  .copy-field { display:flex; gap:6px; margin-bottom:0.75rem; }
+  .copy-field input { flex:1; padding:8px 10px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--mono); font-size:12px; background:var(--surface2); color:var(--text); pointer-events:none; }
+  .copy-field button { padding:8px 14px; border:1px solid var(--border-strong); border-radius:var(--r); background:var(--surface); font-family:var(--font); font-size:13px; cursor:pointer; white-space:nowrap; transition:background 0.15s; }
+  .copy-field button:hover { background:var(--surface2); }
+  .modal-close { width:100%; margin-top:0.5rem; padding:10px; border:1px solid var(--border-strong); border-radius:var(--r); background:var(--surface); font-family:var(--font); font-size:13px; cursor:pointer; transition:background 0.15s; }
+  .modal-close:hover { background:var(--surface2); }
+</style>
+</head>
+<body>
+
+<!-- NAME SCREEN -->
+<div id="name-screen">
+  <div class="name-card">
+    <div class="name-logo">
+      <div class="name-logo-dot"></div>
+      <span>Opgavematrix – Kvik</span>
+    </div>
+    <h1>Hvem er du?</h1>
+    <p>Skriv dit navn eller initialer. Det vises på de opgaver du opretter.</p>
+    <div class="field">
+      <label>Dit navn / initialer</label>
+      <input type="text" id="nameInput" placeholder="f.eks. RMO eller Søren" maxlength="20"
+             onkeydown="if(event.key==='Enter')enterApp()" autofocus />
+    </div>
+    <button class="btn-primary" onclick="enterApp()">Gå til boardet →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <div class="logo-dot"></div>
+      <span class="header-title">Opgavematrix – Kvik</span>
+      <span class="user-chip" id="user-chip"></span>
+    </div>
+    <div class="header-right">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span class="sync-label" id="sync-label">Forbinder...</span>
+      <button class="share-chip" onclick="openShareModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Del link
+      </button>
+    </div>
+  </header>
+
+  <div class="add-bar">
+    <input type="text" id="newTask" placeholder="Skriv ny opgave og tryk Enter..." onkeydown="if(event.key==='Enter')addTask()" />
+    <select id="newLead">
+      <option value="NON">Lead: NON</option>
+      <option value="RMO">Lead: RMO</option>
+      <option value="CSP">Lead: CSP</option>
+      <option value="SDS">Lead: SDS</option>
+    </select>
+    <select id="newQ">
+      <option value="0,0">Vigtig + Stor</option>
+      <option value="0,1">Vigtig + Lille</option>
+      <option value="1,0">Mindre vigtig + Stor</option>
+      <option value="1,1">Mindre vigtig + Lille</option>
+    </select>
+    <button class="btn-add" onclick="addTask()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Tilføj
+    </button>
+  </div>
+
+  <div class="matrix-container">
+    <div class="axis-row">
+      <div></div>
+      <div class="axis-top-label">Stor opgave</div>
+      <div class="axis-top-label">Mindre opgave</div>
+    </div>
+    <div class="grid-with-labels">
+      <div class="row-label-cell" style="grid-row:1">Vigtig</div>
+      <div class="quadrant q-00" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,0,0)">
+        <div class="q-header"><div class="q-pip"></div><span class="q-title">Vigtig · Stor</span><span class="q-count" id="cnt-0-0">0</span></div>
+        <div class="tasks-list" id="list-0-0"></div>
+      </div>
+      <div class="quadrant q-01" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,0,1)">
+        <div class="q-header"><div class="q-pip"></div><span class="q-title">Vigtig · Lille</span><span class="q-count" id="cnt-0-1">0</span></div>
+        <div class="tasks-list" id="list-0-1"></div>
+      </div>
+      <div class="row-label-cell" style="grid-row:2">Mindre vigtig</div>
+      <div class="quadrant q-10" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,1,0)">
+        <div class="q-header"><div class="q-pip"></div><span class="q-title">Mindre vigtig · Stor</span><span class="q-count" id="cnt-1-0">0</span></div>
+        <div class="tasks-list" id="list-1-0"></div>
+      </div>
+      <div class="quadrant q-11" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event,1,1)">
+        <div class="q-header"><div class="q-pip"></div><span class="q-title">Mindre vigtig · Lille</span><span class="q-count" id="cnt-1-1">0</span></div>
+        <div class="tasks-list" id="list-1-1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-bg" id="share-modal">
+  <div class="modal">
+    <h3>Del boardet</h3>
+    <p>Send dette link til dine kolleger. De skal blot skrive deres navn – ingen opsætning.</p>
+    <div class="copy-field">
+      <input type="text" id="share-url" readonly />
+      <button onclick="copyShareUrl()">Kopiér</button>
+    </div>
+    <button class="modal-close" onclick="closeShareModal()">Luk</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getDatabase, ref, set, onValue, remove, update }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+// ── Firebase config (hardkodet – kollegerne behøver ikke gøre noget) ──
+const firebaseConfig = {
+  apiKey: "AIzaSyDZ2uZpu01g9Dw9jzIdIckfDV8qeO9hmQg",
+  authDomain: "opgavematrix-kvik.firebaseapp.com",
+  databaseURL: "https://opgavematrix-kvik-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "opgavematrix-kvik",
+  storageBucket: "opgavematrix-kvik.firebasestorage.app",
+  messagingSenderId: "403933878346",
+  appId: "1:403933878346:web:f0d50c00f93ae4d0616eb3"
+};
+
+const BOARD_ID = 'kvik-main';
+const LEADS = ['NON','RMO','CSP','SDS'];
+
+let db, boardRef;
+let localTasks = {};
+let dragId = null;
+let userName = '';
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function setSyncState(online) {
+  document.getElementById('sync-dot').className = 'sync-dot' + (online ? '' : ' offline');
+  document.getElementById('sync-label').textContent = online ? 'Live ✓' : 'Offline';
+}
+
+// ── Name screen ──
+window.enterApp = () => {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { document.getElementById('nameInput').focus(); return; }
+  userName = name;
+  localStorage.setItem('om_username', name);
+  document.getElementById('name-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-chip').textContent = name;
+  document.getElementById('share-url').value = window.location.href;
+  startFirebase();
+};
+
+// Auto-login if name already saved
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('om_username');
+  if (saved) {
+    document.getElementById('nameInput').value = saved;
+  }
+});
+
+function startFirebase() {
+  const app = initializeApp(firebaseConfig);
+  db = getDatabase(app);
+  boardRef = ref(db, 'boards/' + BOARD_ID);
+  onValue(boardRef, snap => {
+    setSyncState(true);
+    localTasks = snap.val() || {};
+    render();
+  }, () => setSyncState(false));
+}
+
+// ── CRUD ──
+window.addTask = () => {
+  const input = document.getElementById('newTask');
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+  const lead = document.getElementById('newLead').value;
+  const [r, c] = document.getElementById('newQ').value.split(',').map(Number);
+  const id = uid();
+  set(ref(db, 'boards/' + BOARD_ID + '/' + id), { id, text, lead, row: r, col: c, author: userName, ts: Date.now() });
+  input.value = ''; input.focus();
+};
+
+window.deleteTask = id => remove(ref(db, 'boards/' + BOARD_ID + '/' + id));
+window.setLead   = (id, val) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { lead: val });
+window.updateText = (id, text) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { text });
+window.moveTask  = (id, row, col) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { row, col });
+
+// ── Drag & Drop ──
+window.onDragOver  = e => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); };
+window.onDragLeave = e => e.currentTarget.classList.remove('drag-over');
+window.onDrop = (e, row, col) => {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  if (!dragId) return;
+  moveTask(dragId, row, col); dragId = null;
+};
+
+// ── Render ──
+function render() {
+  [[0,0],[0,1],[1,0],[1,1]].forEach(([r,c]) => {
+    const list = document.getElementById('list-'+r+'-'+c);
+    const cnt  = document.getElementById('cnt-'+r+'-'+c);
+    const tasks = Object.values(localTasks).filter(t => t.row===r && t.col===c).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    cnt.textContent = tasks.length;
+    list.innerHTML = '';
+    if (!tasks.length) {
+      const h = document.createElement('div'); h.className='empty-hint'; h.textContent='Træk opgaver hertil'; list.appendChild(h);
+    } else {
+      tasks.forEach(t => list.appendChild(makeCard(t)));
+    }
+  });
+}
+
+function makeCard(task) {
+  const div = document.createElement('div');
+  div.className = 'task-card';
+  div.draggable = true;
+  div.ondragstart = () => { dragId = task.id; setTimeout(() => div.classList.add('dragging'), 0); };
+  div.ondragend   = () => { div.classList.remove('dragging'); dragId = null; };
+
+  const row = document.createElement('div'); row.className = 'task-row';
+  const span = document.createElement('span');
+  span.className = 'task-text'; span.contentEditable = true; span.spellcheck = false;
+  span.textContent = task.text;
+  span.ondragstart = e => e.stopPropagation();
+  let debounce;
+  span.oninput = () => { clearTimeout(debounce); debounce = setTimeout(() => updateText(task.id, span.textContent.trim()), 700); };
+
+  const del = document.createElement('button'); del.className = 'task-del'; del.title = 'Slet'; del.innerHTML = '&#x2715;';
+  del.onclick = () => { if(confirm('Slet opgaven?')) deleteTask(task.id); };
+
+  row.appendChild(span); row.appendChild(del);
+
+  const footer = document.createElement('div'); footer.className = 'task-footer';
+  const sel = document.createElement('select');
+  sel.className = 'lead-btn lead-' + task.lead;
+  LEADS.forEach(l => { const o = document.createElement('option'); o.value=l; o.textContent=l; if(l===task.lead) o.selected=true; sel.appendChild(o); });
+  sel.onchange = function() { this.className='lead-btn lead-'+this.value; setLead(task.id, this.value); };
+  sel.ondragstart = e => e.stopPropagation();
+
+  const author = document.createElement('span'); author.className='task-author'; author.textContent = task.author||'';
+  footer.appendChild(sel); footer.appendChild(author);
+
+  div.appendChild(row); div.appendChild(footer);
+  return div;
+}
+
+// ── Share modal ──
+window.openShareModal  = () => document.getElementById('share-modal').classList.add('open');
+window.closeShareModal = () => document.getElementById('share-modal').classList.remove('open');
+window.copyShareUrl = () => {
+  navigator.clipboard.writeText(document.getElementById('share-url').value)
+    .then(() => toast('Link kopieret!'))
+    .catch(() => toast('Kopiering fejlede'));
+};
+</script>
+</body>
+</html>
