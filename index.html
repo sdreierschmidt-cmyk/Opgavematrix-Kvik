@@ -16,24 +16,32 @@
     --accent: #1D9E75; --accent-soft: #E1F5EE; --accent-text: #085041;
     --red: #E24B4A; --red-soft: #FCEBEB;
     --amber: #BA7517; --amber-soft: #FAEEDA;
-    --blue: #185FA5; --blue-soft: #E6F1FB;
+    --blue: #185FA5;
     --font: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
     --r: 10px; --r-lg: 14px;
     --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 0 0 0.5px rgba(0,0,0,0.08);
   }
   body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  /* NAME SCREEN */
-  #name-screen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:2rem; }
-  .name-card { background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--shadow); padding:2.5rem 2rem; width:100%; max-width:380px; }
-  .name-logo { display:flex; align-items:center; gap:10px; margin-bottom:2rem; }
-  .name-logo-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); }
-  .name-logo span { font-size:15px; font-weight:600; letter-spacing:-0.02em; }
-  .name-card h1 { font-size:22px; font-weight:600; margin-bottom:6px; letter-spacing:-0.03em; }
-  .name-card p { font-size:14px; color:var(--text2); margin-bottom:1.75rem; line-height:1.6; }
+  /* SHARED CARD */
+  .center-screen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:2rem; }
+  .card { background:var(--surface); border-radius:var(--r-lg); box-shadow:var(--shadow); padding:2.5rem 2rem; width:100%; max-width:360px; }
+  .card-logo { display:flex; align-items:center; gap:10px; margin-bottom:2rem; }
+  .card-logo-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .card-logo span { font-size:15px; font-weight:600; letter-spacing:-0.02em; }
+  .card h1 { font-size:22px; font-weight:600; margin-bottom:6px; letter-spacing:-0.03em; }
+  .card p { font-size:14px; color:var(--text2); margin-bottom:1.75rem; line-height:1.6; }
   .field label { display:block; font-size:11px; font-weight:600; color:var(--text2); margin-bottom:5px; letter-spacing:0.05em; text-transform:uppercase; }
-  .field input { width:100%; padding:10px 12px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--font); font-size:14px; background:var(--surface); color:var(--text); transition:border-color 0.15s; margin-bottom:1rem; }
+  .field input {
+    width:100%; padding:10px 12px; border:1px solid var(--border-strong); border-radius:var(--r);
+    font-family:var(--mono); font-size:18px; letter-spacing:0.2em; text-align:center;
+    background:var(--surface); color:var(--text); transition:border-color 0.15s; margin-bottom:1rem;
+  }
   .field input:focus { outline:none; border-color:var(--accent); }
+  .field input.error { border-color:var(--red); animation: shake 0.3s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .error-msg { font-size:12px; color:var(--red); margin-top:-0.5rem; margin-bottom:1rem; display:none; }
+  .error-msg.show { display:block; }
   .btn-primary { width:100%; padding:11px; border:none; border-radius:var(--r); background:var(--accent); color:#fff; font-family:var(--font); font-size:14px; font-weight:600; cursor:pointer; transition:opacity 0.15s; }
   .btn-primary:hover { opacity:0.88; }
 
@@ -51,7 +59,6 @@
   .share-chip { display:flex; align-items:center; gap:6px; padding:6px 12px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface); font-size:12px; font-weight:500; cursor:pointer; color:var(--text); transition:background 0.15s; }
   .share-chip:hover { background:var(--surface2); }
 
-  /* ADD BAR */
   .add-bar { background:var(--surface); border-bottom:0.5px solid var(--border); padding:10px 1.5rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .add-bar input[type=text] { flex:1; min-width:180px; padding:8px 12px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--font); font-size:13px; background:var(--surface); color:var(--text); transition:border-color 0.15s; }
   .add-bar input:focus { outline:none; border-color:var(--accent); }
@@ -59,7 +66,6 @@
   .btn-add { padding:8px 16px; border:none; border-radius:var(--r); background:var(--accent); color:#fff; font-family:var(--font); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:5px; transition:opacity 0.15s; }
   .btn-add:hover { opacity:0.88; }
 
-  /* MATRIX */
   .matrix-container { flex:1; padding:1.25rem 1.5rem; }
   .axis-row { display:grid; grid-template-columns:26px 1fr 1fr; gap:6px; margin-bottom:4px; }
   .axis-top-label { text-align:center; font-size:11px; font-weight:600; color:var(--text3); letter-spacing:0.05em; text-transform:uppercase; padding:4px 0; }
@@ -76,15 +82,12 @@
   .q-title { font-size:11px; font-weight:600; color:var(--text2); letter-spacing:0.03em; text-transform:uppercase; }
   .q-count { margin-left:auto; font-size:10px; color:var(--text3); font-family:var(--mono); }
   .tasks-list { display:flex; flex-direction:column; gap:5px; flex:1; }
-  .empty-hint { flex:1; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text3); border:0.5px dashed var(--border-strong); border-radius:var(--r); padding:1.5rem; text-align:center; line-height:1.6; }
+  .empty-hint { flex:1; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text3); border:0.5px dashed var(--border-strong); border-radius:var(--r); padding:1.5rem; text-align:center; }
 
-  /* TASK CARDS */
   .task-card { background:var(--surface); border:0.5px solid var(--border-strong); border-radius:var(--r); padding:9px 10px; cursor:grab; user-select:none; box-shadow:var(--shadow); transition:box-shadow 0.15s, opacity 0.15s, transform 0.1s; }
   .task-card:hover { box-shadow:0 3px 10px rgba(0,0,0,0.10), 0 0 0 0.5px rgba(0,0,0,0.10); }
   .task-card:active { cursor:grabbing; }
   .task-card.dragging { opacity:0.35; transform:scale(0.97); }
-  .task-card.just-added { animation:popIn 0.25s ease; }
-  @keyframes popIn { from { opacity:0; transform:scale(0.94) translateY(-4px); } to { opacity:1; transform:scale(1) translateY(0); } }
   .task-row { display:flex; align-items:flex-start; gap:6px; }
   .task-text { flex:1; font-size:13px; color:var(--text); line-height:1.5; word-break:break-word; border-bottom:1px solid transparent; transition:border-color 0.15s; cursor:text; outline:none; min-width:0; }
   .task-text:focus { border-bottom-color:var(--accent); }
@@ -92,7 +95,7 @@
   .task-card:hover .task-del { opacity:1; }
   .task-del:hover { color:var(--red); background:var(--red-soft); }
   .task-footer { margin-top:7px; display:flex; align-items:center; justify-content:space-between; }
-  .lead-btn { font-family:var(--mono); font-size:11px; font-weight:500; padding:3px 9px; border-radius:20px; cursor:pointer; border:1px solid transparent; transition:all 0.15s; background:var(--surface2); color:var(--text2); }
+  .lead-btn { font-family:var(--mono); font-size:11px; font-weight:500; padding:3px 9px; border-radius:20px; cursor:pointer; border:1px solid transparent; background:var(--surface2); color:var(--text2); }
   .lead-btn:focus { outline:none; }
   .lead-RMO { background:#EEEDFE; color:#3C3489; border-color:#AFA9EC; }
   .lead-CSP { background:var(--accent-soft); color:var(--accent-text); border-color:#5DCAA5; }
@@ -100,11 +103,9 @@
   .lead-NON { background:var(--surface2); color:var(--text3); border-color:var(--border); }
   .task-author { font-size:10px; color:var(--text3); font-family:var(--mono); }
 
-  /* TOAST */
   .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--text); color:#fff; font-size:13px; font-weight:500; padding:9px 18px; border-radius:20px; opacity:0; pointer-events:none; transition:opacity 0.25s; z-index:999; white-space:nowrap; }
   .toast.show { opacity:1; }
 
-  /* SHARE MODAL */
   .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.35); display:none; align-items:center; justify-content:center; z-index:100; padding:1.5rem; }
   .modal-bg.open { display:flex; }
   .modal { background:var(--surface); border-radius:var(--r-lg); box-shadow:0 20px 60px rgba(0,0,0,0.2); width:100%; max-width:420px; padding:1.75rem; }
@@ -112,7 +113,7 @@
   .modal p { font-size:13px; color:var(--text2); margin-bottom:1.25rem; line-height:1.6; }
   .copy-field { display:flex; gap:6px; margin-bottom:0.75rem; }
   .copy-field input { flex:1; padding:8px 10px; border:1px solid var(--border-strong); border-radius:var(--r); font-family:var(--mono); font-size:12px; background:var(--surface2); color:var(--text); pointer-events:none; }
-  .copy-field button { padding:8px 14px; border:1px solid var(--border-strong); border-radius:var(--r); background:var(--surface); font-family:var(--font); font-size:13px; cursor:pointer; white-space:nowrap; transition:background 0.15s; }
+  .copy-field button { padding:8px 14px; border:1px solid var(--border-strong); border-radius:var(--r); background:var(--surface); font-family:var(--font); font-size:13px; cursor:pointer; transition:background 0.15s; }
   .copy-field button:hover { background:var(--surface2); }
   .modal-close { width:100%; margin-top:0.5rem; padding:10px; border:1px solid var(--border-strong); border-radius:var(--r); background:var(--surface); font-family:var(--font); font-size:13px; cursor:pointer; transition:background 0.15s; }
   .modal-close:hover { background:var(--surface2); }
@@ -120,25 +121,38 @@
 </head>
 <body>
 
-<!-- NAME SCREEN -->
-<div id="name-screen">
-  <div class="name-card">
-    <div class="name-logo">
-      <div class="name-logo-dot"></div>
-      <span>Opgavematrix – Kvik</span>
+<!-- STEP 1: ADGANGSKODE -->
+<div class="center-screen" id="pin-screen">
+  <div class="card">
+    <div class="card-logo"><div class="card-logo-dot"></div><span>Opgavematrix – Kvik</span></div>
+    <h1>Adgangskode</h1>
+    <p>Indtast koden for at få adgang til boardet.</p>
+    <div class="field">
+      <label>Kode</label>
+      <input type="password" id="pinInput" maxlength="10" placeholder="····"
+             onkeydown="if(event.key==='Enter')checkPin()" autofocus />
     </div>
+    <p class="error-msg" id="pin-error">Forkert kode – prøv igen</p>
+    <button class="btn-primary" onclick="checkPin()">Fortsæt →</button>
+  </div>
+</div>
+
+<!-- STEP 2: NAVN -->
+<div class="center-screen" id="name-screen" style="display:none">
+  <div class="card">
+    <div class="card-logo"><div class="card-logo-dot"></div><span>Opgavematrix – Kvik</span></div>
     <h1>Hvem er du?</h1>
     <p>Skriv dit navn eller initialer. Det vises på de opgaver du opretter.</p>
     <div class="field">
-      <label>Dit navn / initialer</label>
+      <label>Navn / initialer</label>
       <input type="text" id="nameInput" placeholder="f.eks. RMO eller Søren" maxlength="20"
-             onkeydown="if(event.key==='Enter')enterApp()" autofocus />
+             onkeydown="if(event.key==='Enter')enterApp()" />
     </div>
     <button class="btn-primary" onclick="enterApp()">Gå til boardet →</button>
   </div>
 </div>
 
-<!-- MAIN APP -->
+<!-- APP -->
 <div id="app">
   <header>
     <div class="header-left">
@@ -209,7 +223,7 @@
 <div class="modal-bg" id="share-modal">
   <div class="modal">
     <h3>Del boardet</h3>
-    <p>Send dette link til dine kolleger. De skal blot skrive deres navn – ingen opsætning.</p>
+    <p>Send dette link til dine kolleger. De skal blot indtaste koden og deres navn.</p>
     <div class="copy-field">
       <input type="text" id="share-url" readonly />
       <button onclick="copyShareUrl()">Kopiér</button>
@@ -225,7 +239,10 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/fireba
 import { getDatabase, ref, set, onValue, remove, update }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 
-// ── Firebase config (hardkodet – kollegerne behøver ikke gøre noget) ──
+const CORRECT_PIN = '8381';
+const BOARD_ID = 'kvik-main';
+const LEADS = ['NON','RMO','CSP','SDS'];
+
 const firebaseConfig = {
   apiKey: "AIzaSyDZ2uZpu01g9Dw9jzIdIckfDV8qeO9hmQg",
   authDomain: "opgavematrix-kvik.firebaseapp.com",
@@ -235,9 +252,6 @@ const firebaseConfig = {
   messagingSenderId: "403933878346",
   appId: "1:403933878346:web:f0d50c00f93ae4d0616eb3"
 };
-
-const BOARD_ID = 'kvik-main';
-const LEADS = ['NON','RMO','CSP','SDS'];
 
 let db, boardRef;
 let localTasks = {};
@@ -255,24 +269,55 @@ function setSyncState(online) {
   document.getElementById('sync-label').textContent = online ? 'Live ✓' : 'Offline';
 }
 
-// ── Name screen ──
+// ── PIN CHECK ──
+window.checkPin = () => {
+  const input = document.getElementById('pinInput');
+  const err   = document.getElementById('pin-error');
+  if (input.value === CORRECT_PIN) {
+    sessionStorage.setItem('om_auth', '1');
+    document.getElementById('pin-screen').style.display = 'none';
+    const savedName = localStorage.getItem('om_username');
+    if (savedName) {
+      // Skip name screen, go straight to app
+      showApp(savedName);
+    } else {
+      document.getElementById('name-screen').style.display = 'flex';
+      setTimeout(() => document.getElementById('nameInput').focus(), 50);
+    }
+  } else {
+    input.classList.add('error');
+    err.classList.add('show');
+    setTimeout(() => { input.classList.remove('error'); input.value = ''; input.focus(); }, 600);
+  }
+};
+
 window.enterApp = () => {
   const name = document.getElementById('nameInput').value.trim();
   if (!name) { document.getElementById('nameInput').focus(); return; }
-  userName = name;
   localStorage.setItem('om_username', name);
   document.getElementById('name-screen').style.display = 'none';
+  showApp(name);
+};
+
+function showApp(name) {
+  userName = name;
   document.getElementById('app').style.display = 'flex';
   document.getElementById('user-chip').textContent = name;
   document.getElementById('share-url').value = window.location.href;
   startFirebase();
-};
+}
 
-// Auto-login if name already saved
+// Auto-flow on load
 window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('om_username');
-  if (saved) {
-    document.getElementById('nameInput').value = saved;
+  // If already authed this session, skip pin
+  if (sessionStorage.getItem('om_auth') === '1') {
+    document.getElementById('pin-screen').style.display = 'none';
+    const savedName = localStorage.getItem('om_username');
+    if (savedName) {
+      showApp(savedName);
+    } else {
+      document.getElementById('name-screen').style.display = 'flex';
+    }
   }
 });
 
@@ -300,9 +345,9 @@ window.addTask = () => {
 };
 
 window.deleteTask = id => remove(ref(db, 'boards/' + BOARD_ID + '/' + id));
-window.setLead   = (id, val) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { lead: val });
+window.setLead    = (id, val) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { lead: val });
 window.updateText = (id, text) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { text });
-window.moveTask  = (id, row, col) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { row, col });
+window.moveTask   = (id, row, col) => update(ref(db, 'boards/' + BOARD_ID + '/' + id), { row, col });
 
 // ── Drag & Drop ──
 window.onDragOver  = e => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); };
@@ -363,7 +408,6 @@ function makeCard(task) {
   return div;
 }
 
-// ── Share modal ──
 window.openShareModal  = () => document.getElementById('share-modal').classList.add('open');
 window.closeShareModal = () => document.getElementById('share-modal').classList.remove('open');
 window.copyShareUrl = () => {
